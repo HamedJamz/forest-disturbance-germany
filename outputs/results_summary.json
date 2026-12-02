@@ -1,0 +1,111 @@
+{
+  "data": "Hansen Global Forest Change v1.12 (2000-2024), forest = tree cover >= 30 % in 2000",
+  "germany_area_km2": 356380.0,
+  "forest_2000_km2": 125014.0,
+  "forest_2000_share_pct": 35.1,
+  "canopy_weighted_area_km2": 101400.0,
+  "loss_2001_2024_km2": 14362.0,
+  "loss_2001_2024_pct_of_forest": 11.5,
+  "mean_annual_loss_2001_2017_km2": 347.0,
+  "mean_annual_loss_2018_2024_km2": 1208.0,
+  "peak_year": 2021,
+  "peak_year_loss_km2": 2017.0,
+  "loss_2018_2020_ha": 346000.0,
+  "loss_2018_2021_ha": 548000.0,
+  "thonfeld_2022_canopy_loss_jan2018_apr2021_ha": 501000,
+  "dominant_class_disturbed_pct_of_true": {
+    "0.01deg_2001_2024": 41.1,
+    "0.01deg_2018_2024": 39.2,
+    "0.5deg_2001_2024": 0.0,
+    "0.5deg_2018_2024": 0.0
+  },
+  "dominant_class_forest_pct_of_true": {
+    "0.01deg": 90.2,
+    "0.1deg": 70.2,
+    "0.5deg": 52.3,
+    "1deg": 34.4
+  },
+  "max_cell_disturbed_fraction_2018_2024": {
+    "0.01deg": 0.994,
+    "0.1deg": 0.801,
+    "0.5deg": 0.412,
+    "1deg": 0.259
+  },
+  "carbon": {
+    "biomass_map": "ESA CCI Biomass v7.0, AGB 2017 (100 m)",
+    "carbon_fraction": 0.47,
+    "agb_density_all_forest_Mg_ha": 166.5,
+    "agb_density_lost_forest_2018_2024_Mg_ha": 182.4,
+    "carbon_in_agb_2017_within_2000_forest_TgC": 978.2,
+    "carbon_in_agb_lost_2018_2024_TgC": 72.5,
+    "co2_equivalent_of_that_carbon_Mt": 266.0,
+    "upper_bound_map_error_TgC": 29.7,
+    "peak_year_carbon_TgC": 17.6,
+    "cell_mean_method_difference_pct": {
+      "0.01": -4.0,
+      "0.05": -5.8,
+      "0.1": -6.3,
+      "0.25": -6.6,
+      "0.5": -7.1,
+      "1.0": -7.4,
+      "national mean": -8.7
+    }
+  },
+  "checks": [
+    {
+      "check": "Loss never exceeds forest area in any 0.01 degree cell",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Forest never exceeds cell area",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Germany area from the mask is close to 357,600 km2 (within 1 %)",
+      "passed": true,
+      "detail": "356,380 km2"
+    },
+    {
+      "check": "Fractional aggregation keeps the disturbed area at every resolution",
+      "passed": true,
+      "detail": "max spread 0.000 km2"
+    },
+    {
+      "check": "Fractional aggregation keeps the forest area at every resolution",
+      "passed": true,
+      "detail": "125,014 km2"
+    },
+    {
+      "check": "Annual losses add up to the total",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Biomass of lost forest never exceeds biomass of all forest in a cell",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Forest pixels with zero or missing biomass: fewer than 1 %",
+      "passed": true,
+      "detail": "0.000 %"
+    },
+    {
+      "check": "Mean biomass density of lost forest is in a plausible range (50-400 Mg/ha)",
+      "passed": true,
+      "detail": "182 Mg/ha"
+    },
+    {
+      "check": "Carbon per year adds up to the total",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Recent disturbance years (2018-2024) above the 2001-2017 mean",
+      "passed": true,
+      "detail": "347 vs 1208 km2/yr"
+    }
+  ]
+}

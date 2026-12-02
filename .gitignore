@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+.venv/
+.ipynb_checkpoints/
+.DS_Store
+
+# original 30 m tiles (1.5 GB) - see data/README.md
+data/raw/gfc/
+data/raw/biomass/
