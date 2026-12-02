@@ -207,6 +207,6 @@ To start from the original 30 m tiles, see [`data/README.md`](data/README.md).
 
 ## Author
 
-Hamed Jamalzehi – M.Sc. student, Geodesy and Geoinformation Science, TU Berlin.
+Hamed Jamalzehi – Graduate student, Geodesy and Geoinformation Science, TU Berlin.
 Licence: MIT (code). The GFC data are © Hansen/UMD/Google/USGS/NASA under CC BY 4.0. ESA CCI
 Biomass data are used under the ESA CCI Biomass terms and conditions (see the CEDA record).
