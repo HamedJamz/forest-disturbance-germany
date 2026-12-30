@@ -45,6 +45,8 @@ def main(tc_path, ly_path, agg_path, lon_w, lat_n, size=0.1):
     print(f"aggregated: forest {f_agg:.4f} km2, loss {l_agg:.4f} km2")
     ok = np.isclose(forest, f_agg, rtol=1e-9) and np.isclose(loss, l_agg, rtol=1e-9)
     print("MATCH" if ok else "MISMATCH")
+    if not ok:
+        sys.exit(1)
 
 
 if __name__ == "__main__":

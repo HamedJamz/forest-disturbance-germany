@@ -32,11 +32,11 @@ def dominant_forest(forest_km2, land_km2):
     return np.where(safe_ratio(forest_km2, land_km2) > 0.5, land_km2, 0.0)
 
 
-def dominant_disturbed(disturbed_km2, forest_km2, land_km2):
-    """Majority rule in two steps: the cell must be forest, and more than half of that
-    forest must be disturbed, otherwise no disturbance is passed to the model."""
+def dominant_disturbed(disturbed_km2, forest_km2, land_km2, threshold=0.5):
+    """Majority rule in two steps: the cell must be forest, and more than `threshold` of
+    that forest must be disturbed, otherwise no disturbance is passed to the model."""
     forest_dom = dominant_forest(forest_km2, land_km2)
-    return np.where(safe_ratio(disturbed_km2, forest_km2) > 0.5, forest_dom, 0.0)
+    return np.where(safe_ratio(disturbed_km2, forest_km2) > threshold, forest_dom, 0.0)
 
 
 def top_share(values, weights, q=0.10):

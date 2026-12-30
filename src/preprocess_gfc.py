@@ -13,7 +13,8 @@ For every block the script stores, in km2:
   canopy_km2       canopy-weighted area, sum(treecover/100 * pixel area), all pixels
   loss_km2[y]      forest area with loss in year 2000+y (y = 1..24)
   cell_km2         total area of the block
-Pixel areas are exact on the sphere (they shrink with latitude).
+Pixel areas are computed on a sphere with the authalic radius, using geodetic latitudes. For
+Germany this gives areas 0.4 % smaller than on the WGS84 ellipsoid; ratios are not affected.
 
 Usage:
   python preprocess_gfc.py TREECOVER.tif LOSSYEAR.tif OUT.npz

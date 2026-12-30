@@ -48,6 +48,8 @@ def main(tc_path, ly_path, agb_path, agg_path, lon_w, lat_n, size=0.1):
     print(f"aggregated (index lookup):   {from_agg:,.1f} Mg AGB")
     rel = abs(direct - from_agg) / max(direct, 1)
     print(f"relative difference {100 * rel:.3f} %  ->", "MATCH" if rel < 0.005 else "MISMATCH")
+    if rel >= 0.005:
+        sys.exit(1)
 
 
 if __name__ == "__main__":
