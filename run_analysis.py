@@ -18,6 +18,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 from matplotlib.colors import BoundaryNorm, ListedColormap
+from pyproj import Geod
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "src"))
@@ -152,7 +153,7 @@ agb_sd_loss = cb["agb_sd_loss_Mg"] * frac_de
 loss_recent = period_loss["2018-2024"]                         # km2
 c_annual_Tg = C_FRACTION * agb_loss.sum(axis=(1, 2)) / 1e6     # Tg C per year
 c_total_Tg = c_annual_Tg.sum()
-c_sd_upper_Tg = C_FRACTION * agb_sd_loss.sum() / 1e6           # errors fully correlated (upper bound)
+c_sd_upper_Tg = C_FRACTION * agb_sd_loss.sum() / 1e6           # random errors fully correlated
 dens_lost = agb_loss.sum() / (loss_recent.sum() * 100)         # Mg AGB / ha
 dens_forest = agb_forest.sum() / (forest_total * 100)
 
@@ -182,6 +183,51 @@ carbon_scale_df["difference_pct"] = (100 * (carbon_scale_df.carbon_cell_mean_TgC
 carbon_scale_df.to_csv(OUT / "carbon_scale_experiment.csv", index=False)
 
 # ---------------------------------------------------------------------------
+# 4c. Sensitivity tests
+# ---------------------------------------------------------------------------
+# (a) Forest that was already lost before 2018 is part of the 2000 forest but carries little
+#     biomass in the 2017 map. It lowers the mean density of "all forest" and with it the
+#     cell-mean estimate. The biomass of these pixels was not stored, so the two limits are
+#     shown: "as is", and all 2017 biomass on the forest that was still standing.
+lost_before = loss_between(2001, 2017)
+standing = forest - lost_before
+dens_standing_max = agb_forest.sum() / (standing.sum() * 100)
+b_rows = []
+for f in [*FACTORS, None]:
+    if f is None:
+        est_max = loss_recent.sum() * 100 * dens_standing_max
+        name = "national mean"
+    else:
+        est_max = (coarsen_sum(loss_recent, f)
+                   * safe_ratio(coarsen_sum(agb_forest, f), coarsen_sum(standing, f))).sum()
+        name = round(f * BASE_RES, 2)
+    b_rows.append({"resolution_deg": name,
+                   "difference_pct_all_2000_forest": round(float(carbon_scale_df.difference_pct.iloc[len(b_rows)]), 1),
+                   "difference_pct_limit_standing_forest": round(100 * (est_max / truth.sum() - 1), 1)})
+density_df = pd.DataFrame(b_rows)
+density_df.to_csv(OUT / "sensitivity_density_reference.csv", index=False)
+
+# (b) Majority threshold of the dominant-class rule for disturbance
+t_rows = []
+for thr in (0.3, 0.4, 0.5, 0.6):
+    r = {"threshold": thr}
+    for f in FACTORS:
+        L, F, D = coarsen_sum(land, f), coarsen_sum(forest, f), coarsen_sum(loss_recent, f)
+        r[f"{f * BASE_RES:g}deg"] = round(100 * dominant_disturbed(D, F, L, thr).sum() / D.sum(), 1)
+    t_rows.append(r)
+threshold_df = pd.DataFrame(t_rows)
+threshold_df.to_csv(OUT / "sensitivity_majority_threshold.csv", index=False)
+
+# (c) The 2017 map is up to seven years older than the loss. Effect of an assumed net growth
+#     between 2017 and the year of loss (the growth rates are assumptions, not data).
+lag = c_years - 2017
+mean_lag = float((c_annual_Tg * lag).sum() / c_total_Tg)
+growth = {f"{g:.0%}": round(float((c_annual_Tg * (1 + g) ** lag).sum()), 1) for g in (0.01, 0.02, 0.03)}
+
+# (d) Spherical cell areas against the ellipsoidal area of the same polygon
+area_wgs84 = abs(Geod(ellps="WGS84").geometry_area_perimeter(germany)[0]) / 1e6
+
+# ---------------------------------------------------------------------------
 # 5. Checks
 # ---------------------------------------------------------------------------
 checks = []
@@ -198,6 +244,10 @@ area_de = land.sum()
 check("Germany area from the mask is close to 357,600 km2 (within 1 %)",
       abs(area_de - 357_600) / 357_600 < 0.01, f"{area_de:,.0f} km2")
 fr_tot = scale_df.groupby("period")["disturbed_km2_fractional"].agg(lambda s: s.max() - s.min())
+check("Germany area agrees with the WGS84 area of the polygon (within 0.5 %)",
+      abs(area_de / area_wgs84 - 1) < 0.005, f"{100 * (area_de / area_wgs84 - 1):.2f} %")
+check("The GFC and biomass files use the same 0.01 degree grid and threshold",
+      np.allclose(cb["lat_edges"], lat_e) and np.allclose(cb["lon_edges"], lon_e) and g["tc_threshold"] == 30)
 check("Fractional aggregation keeps the disturbed area at every resolution",
       (fr_tot < 0.5).all(), f"max spread {fr_tot.max():.3f} km2")
 ff = scale_df["forest_km2_fractional"]
@@ -260,10 +310,17 @@ summary = {
         "carbon_in_agb_2017_within_2000_forest_TgC": round(C_FRACTION * agb_forest.sum() / 1e6, 1),
         "carbon_in_agb_lost_2018_2024_TgC": round(c_total_Tg, 1),
         "co2_equivalent_of_that_carbon_Mt": round(c_total_Tg * CO2_PER_C, 0),
-        "upper_bound_map_error_TgC": round(c_sd_upper_Tg, 1),
+        "map_error_if_fully_correlated_TgC": round(c_sd_upper_Tg, 1),
         "peak_year_carbon_TgC": round(float(c_annual_Tg.max()), 1),
         "cell_mean_method_difference_pct": {
             str(r["resolution_deg"]): float(r["difference_pct"]) for _, r in carbon_scale_df.iterrows()},
+    },
+    "sensitivity": {
+        "forest_lost_2001_2017_km2": round(lost_before.sum(), 0),
+        "agb_density_limit_all_biomass_on_standing_forest_Mg_ha": round(dens_standing_max, 1),
+        "carbon_TgC_with_assumed_net_growth_per_year": growth,
+        "carbon_weighted_mean_lag_years": round(mean_lag, 1),
+        "area_difference_sphere_vs_wgs84_pct": round(100 * (area_de / area_wgs84 - 1), 2),
     },
     "checks": checks,
 }
@@ -407,17 +464,17 @@ ax1.tick_params(axis="x", labelrotation=45)
 ax2 = fig.add_subplot(gs[2])
 d = carbon_scale_df[carbon_scale_df.resolution_deg != "national mean"]
 xres = d.resolution_deg.astype(float)
-ax2.plot(xres, d.difference_pct, "o-", color="#8c510a", label="cell mean × disturbed area")
-nat = float(carbon_scale_df.loc[carbon_scale_df.resolution_deg == "national mean", "difference_pct"].iloc[0])
-ax2.axhline(nat, color="0.4", ls="--", lw=0.8)
-ax2.text(0.012, nat - 0.5, f"national mean density: {nat:+.1f} %", fontsize=8, color="0.3", va="top")
+lim = density_df[density_df.resolution_deg != "national mean"].difference_pct_limit_standing_forest
+ax2.fill_between(xres, d.difference_pct, lim, color="#8c510a", alpha=0.15, lw=0)
+ax2.plot(xres, d.difference_pct, "o-", color="#8c510a", label="mean of all 2000 forest")
+ax2.plot(xres, lim, "o--", mfc="white", color="#8c510a", label="limit: standing forest only")
 ax2.axhline(0, color="0.2", lw=0.8)
 ax2.set_xscale("log")
 ax2.set_xticks([0.01, 0.05, 0.1, 0.25, 0.5, 1.0])
 ax2.set_xticklabels(["0.01", "0.05", "0.1", "0.25", "0.5", "1"])
 ax2.set_xlabel("Grid resolution (°)")
 ax2.set_ylabel("Difference to pixel-level estimate (%)")
-ax2.set_ylim(min(-12, nat - 3), 2)
+ax2.set_ylim(-10, 8)
 ax2.set_title("Using the cell's mean biomass")
 ax2.legend(frameon=False, fontsize=8, loc="upper right")
 fig.savefig(FIG / "fig6_carbon_lost_2018_2024.png")
@@ -428,3 +485,5 @@ print(json.dumps({k: v for k, v in summary.items() if k != "checks"}, indent=2))
 print(f"\nChecks passed: {sum(c['passed'] for c in checks)}/{len(checks)}")
 for c in checks:
     print(("  OK   " if c["passed"] else "  FAIL ") + c["check"] + (f" ({c['detail']})" if c["detail"] else ""))
+if not all(c["passed"] for c in checks):
+    sys.exit("At least one check failed.")

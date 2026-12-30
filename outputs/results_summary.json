@@ -39,7 +39,7 @@
     "carbon_in_agb_2017_within_2000_forest_TgC": 978.2,
     "carbon_in_agb_lost_2018_2024_TgC": 72.5,
     "co2_equivalent_of_that_carbon_Mt": 266.0,
-    "upper_bound_map_error_TgC": 29.7,
+    "map_error_if_fully_correlated_TgC": 29.7,
     "peak_year_carbon_TgC": 17.6,
     "cell_mean_method_difference_pct": {
       "0.01": -4.0,
@@ -50,6 +50,17 @@
       "1.0": -7.4,
       "national mean": -8.7
     }
+  },
+  "sensitivity": {
+    "forest_lost_2001_2017_km2": 5903.0,
+    "agb_density_limit_all_biomass_on_standing_forest_Mg_ha": 174.7,
+    "carbon_TgC_with_assumed_net_growth_per_year": {
+      "1%": 75.6,
+      "2%": 78.8,
+      "3%": 82.1
+    },
+    "carbon_weighted_mean_lag_years": 4.2,
+    "area_difference_sphere_vs_wgs84_pct": -0.36
   },
   "checks": [
     {
@@ -66,6 +77,16 @@
       "check": "Germany area from the mask is close to 357,600 km2 (within 1 %)",
       "passed": true,
       "detail": "356,380 km2"
+    },
+    {
+      "check": "Germany area agrees with the WGS84 area of the polygon (within 0.5 %)",
+      "passed": true,
+      "detail": "-0.36 %"
+    },
+    {
+      "check": "The GFC and biomass files use the same 0.01 degree grid and threshold",
+      "passed": true,
+      "detail": ""
     },
     {
       "check": "Fractional aggregation keeps the disturbed area at every resolution",
