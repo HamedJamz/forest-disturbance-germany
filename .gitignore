@@ -1,9 +1,13 @@
-__pycache__/
-*.pyc
-.venv/
-.ipynb_checkpoints/
-.DS_Store
-
-# original 30 m tiles (1.5 GB) - see data/README.md
+# original tiles (2.1 GB), see data/README.md
 data/raw/gfc/
 data/raw/biomass/
+
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+.venv/
+*.tmp
+*.bak
+.DS_Store
+Thumbs.db
