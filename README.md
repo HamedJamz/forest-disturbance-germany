@@ -95,9 +95,6 @@ Tested with Python 3.12 and 3.13.
 | Carbon fraction 0.47 | IPCC (2006) default |
 | Scale and carbon comparison, sensitivity tests, code and figures | this project |
 
-The December 2026 revision (sensitivity tests, synthetic tests and documentation) was made with the
-help of an AI assistant (Claude, Anthropic).
-
 ## References and licence
 
 References: [`docs/methods.md`](docs/methods.md#references) and
